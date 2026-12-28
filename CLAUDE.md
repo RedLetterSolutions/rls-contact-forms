@@ -35,7 +35,7 @@ func azure functionapp publish your-function-app-name
 - No automated tests are currently implemented
 - Test manually by submitting forms to the local endpoint
 - Verify email delivery through SendGrid logs
-- Check Azure Storage for rate limiting table entries and contact submissions
+- Check Azure Table Storage for rate limiting entries, and PostgreSQL (`contact_submissions`) for contact submissions
 - Initialize/seed database using: `curl -X POST "http://localhost:7071/v1/database/init?seed=true&code=your-function-key"`
 
 ## Architecture Overview
@@ -58,7 +58,7 @@ Configuration is loaded per-site using the pattern `sites:{siteId}:*`:
 
 ### Security Pipeline
 The function processes requests through multiple security layers in sequence:
-1. **Rate Limiting** - 1 request per 10 seconds per (siteId, IP) using Azure Table Storage
+1. **Rate Limiting** - 1 request per clock minute (UTC) per (siteId, IP) using Azure Table Storage
 2. **Honeypot Detection** - Hidden `_hp` field to catch bots
 3. **Origin Validation** - CORS checking against configured allowed origins
 4. **HMAC Verification** - Optional cryptographic signatures with timestamp validation
